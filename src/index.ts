@@ -9,19 +9,8 @@ declare module 'koishi' {
   }
 }
 
-export interface Config {
-  endpoint: string
-}
-
-export const Config: Schema<Config> = Schema.object({
-  endpoint: Schema.string()
-    .role('link')
-    .default('https://oiapi.net/api/Openid')
-    .description('API 接口地址'),
-})
-
-export default class QQUserInfoService extends Service<Config> {
-  constructor(ctx: Context, config: Config) {
+class QQUserInfoService extends Service<QQUserInfoService.Config> {
+  constructor(ctx: Context, config: QQUserInfoService.Config) {
     super(ctx, 'qq-user-info')
     this.config = config
   }
@@ -47,7 +36,7 @@ export default class QQUserInfoService extends Service<Config> {
   async processSession(session: Session) {
     const appid = session.bot.config.id
     const openid = session.userId
-    if (appid && openid && /^[0-9a-f]{32}$/.test(openid)) {
+    if (appid && openid && /^[0-9A-F]{32}$/.test(openid)) {
       const user = (session.event.user ??= { id: openid })
       user.avatar ??= this.makeUserAvatar(appid, openid)
       const userInfo = await this.getUserInfo(appid, openid)
@@ -55,3 +44,18 @@ export default class QQUserInfoService extends Service<Config> {
     }
   }
 }
+
+namespace QQUserInfoService {
+  export interface Config {
+    endpoint: string
+  }
+
+  export const Config: Schema<Config> = Schema.object({
+    endpoint: Schema.string()
+      .role('link')
+      .default('https://oiapi.net/api/Openid')
+      .description('API 接口地址'),
+  })
+}
+
+export default QQUserInfoService
