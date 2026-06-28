@@ -1,6 +1,6 @@
 {
   "name": "koishi-plugin-qq-user-info",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "为 QQ 适配器补充用户信息",
   "typings": "lib/index.d.ts",
   "license": "MIT",
