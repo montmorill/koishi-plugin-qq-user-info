@@ -18,7 +18,6 @@ export const Config: Schema<Config> = Schema.object({
     .role('link')
     .default('https://oiapi.net/api/Openid')
     .description('API 接口地址'),
-  events: Schema.array(Schema.string()).default(['user']),
 })
 
 export function apply(ctx: Context, config: Config) {
