@@ -1,13 +1,7 @@
-import type { Context } from 'koishi'
-import { Schema } from 'koishi'
+import type { Context, Session } from 'koishi'
+import { Schema, Service } from 'koishi'
 
 export const name = 'qq-user-info'
-
-declare module '@satorijs/protocol' {
-  interface User {
-    age?: number
-  }
-}
 
 export interface Config {
   endpoint: string
@@ -20,19 +14,38 @@ export const Config: Schema<Config> = Schema.object({
     .description('API 接口地址'),
 })
 
-export function apply(ctx: Context, config: Config) {
-  ctx.platform('qq').on('internal/session', async (session) => {
-    if (session.bot.config.id && session.username === session.userId
-      && session.userId && /^[0-9A-F]{32}$/.test(session.userId)) {
-      const appid = session.bot.config.id
-      const user = (session.event.user ??= { id: session.userId })
-      user.avatar ||= `https://q.qlogo.cn/qqapp/${appid}/${session.userId}/640`
-      const url = `${config.endpoint}?appid=${appid}&openid=${session.userId}`
-      const response = await ctx.http.get(url)
-      if (response.code === 1) {
-        user.name = response.data.nickname
-        user.age = response.data.age
-      }
+export default class QQUserInfoService extends Service<Config> {
+  constructor(ctx: Context, config: Config) {
+    super(ctx, 'qq-user-info')
+    this.config = config
+  }
+
+  makeUserAvatar(appid: string, openid: string) {
+    return `https://q.qlogo.cn/qqapp/${appid}/${openid}/640`
+  }
+
+  async getUserInfo(appid: string, openid: string) {
+    const url = `${this.config.endpoint}?appid=${appid}&openid=${openid}`
+    const response = await this.ctx.http.get(url)
+    if (response.code !== 1)
+      return this.ctx.logger.warn(`failed to get user info: %o`, response)
+    return response.data as {
+      openid: string
+      nickname: string
+      button: number
+      age: number
+      head_decorate: number
     }
-  }, true)
+  }
+
+  async handle(session: Session) {
+    const appid = session.bot.config.id
+    const openid = session.userId
+    if (appid && openid && /^[0-9a-f]{32}$/.test(openid)) {
+      const user = (session.event.user ??= { id: openid })
+      user.avatar ??= this.makeUserAvatar(appid, openid)
+      const userInfo = await this.getUserInfo(appid, openid)
+      userInfo && (user.name = userInfo.nickname)
+    }
+  }
 }
