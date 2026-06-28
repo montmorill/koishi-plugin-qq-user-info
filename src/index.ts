@@ -44,7 +44,7 @@ export default class QQUserInfoService extends Service<Config> {
     }
   }
 
-  async handle(session: Session) {
+  async processSession(session: Session) {
     const appid = session.bot.config.id
     const openid = session.userId
     if (appid && openid && /^[0-9a-f]{32}$/.test(openid)) {

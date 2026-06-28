@@ -1,6 +1,6 @@
 {
   "name": "koishi-plugin-qq-user-info",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "description": "为 QQ 适配器补充用户信息",
   "typings": "lib/index.d.ts",
   "license": "MIT",
@@ -22,7 +22,9 @@
   },
   "koishi": {
     "service": {
-      "implements": ["qq-user-info"]
+      "implements": [
+        "qq-user-info"
+      ]
     }
   }
 }
