@@ -1,21 +1,19 @@
 {
   "name": "koishi-plugin-qq-user-info",
-  "description": "为 QQ 适配器补充用户信息",
   "version": "0.0.1",
-  "main": "lib/index.js",
+  "description": "为 QQ 适配器补充用户信息",
   "typings": "lib/index.d.ts",
-  "files": [
-    "lib",
-    "dist"
-  ],
   "license": "MIT",
-  "scripts": {},
   "keywords": [
     "chatbot",
     "koishi",
     "plugin"
   ],
-  "devDependencies": {},
+  "main": "lib/index.js",
+  "files": [
+    "dist",
+    "lib"
+  ],
   "peerDependencies": {
     "koishi": "^4.18.7"
   }
