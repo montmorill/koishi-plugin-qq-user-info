@@ -3,6 +3,12 @@ import { Schema, Service } from 'koishi'
 
 export const name = 'qq-user-info'
 
+declare module 'koishi' {
+  interface Context {
+    'qq-user-info'?: QQUserInfoService
+  }
+}
+
 export interface Config {
   endpoint: string
 }
