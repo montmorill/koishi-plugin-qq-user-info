@@ -10,9 +10,11 @@ declare module 'koishi' {
 }
 
 class QQUserInfoService extends Service<QQUserInfoService.Config> {
-  constructor(ctx: Context, config: QQUserInfoService.Config) {
+  constructor(ctx: Context, public config: QQUserInfoService.Config) {
     super(ctx, 'qq-user-info')
-    this.config = config
+    ctx.platform('qq').on('internal/session', (session) => {
+      this.processSession(session)
+    })
   }
 
   makeUserAvatar(appid: string, openid: string) {
@@ -33,14 +35,13 @@ class QQUserInfoService extends Service<QQUserInfoService.Config> {
     }
   }
 
-  async processSession(session: Session) {
-    const appid = session.bot.config.id
-    const openid = session.userId
-    if (appid && openid && /^[0-9A-F]{32}$/.test(openid)) {
-      const user = (session.event.user ??= { id: openid })
-      user.avatar ??= this.makeUserAvatar(appid, openid)
-      const userInfo = await this.getUserInfo(appid, openid)
-      userInfo && (user.name = userInfo.nickname)
+  async processSession({ bot, userId, event }: Session) {
+    const { appId = bot.config.id } = bot.config
+    if (appId && userId && /^[0-9A-F]{32}$/.test(userId)) {
+      const user = (event.user ??= { id: userId })
+      user.avatar ??= this.makeUserAvatar(appId, userId)
+      const userInfo = await this.getUserInfo(appId, userId)
+      userInfo && Object.assign(user, userInfo)
     }
   }
 }
