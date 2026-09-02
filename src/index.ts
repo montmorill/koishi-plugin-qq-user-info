@@ -12,9 +12,8 @@ declare module 'koishi' {
 class QQUserInfoService extends Service<QQUserInfoService.Config> {
   constructor(ctx: Context, public config: QQUserInfoService.Config) {
     super(ctx, 'qq-user-info')
-    ctx.platform('qq').on('internal/session', (session) => {
-      this.processSession(session)
-    })
+    ctx.platform('qq').on('internal/session', session => this.processSession(session))
+    ctx.platform('qq').on('attach-user', session => this.processSession(session))
   }
 
   makeUserAvatar(appid: string, openid: string) {
