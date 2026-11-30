@@ -1,6 +1,6 @@
 {
   "name": "koishi-plugin-qq-user-info",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "为 QQ 适配器补充用户信息",
   "typings": "lib/index.d.ts",
   "license": "MIT",
@@ -18,7 +18,16 @@
     "lib"
   ],
   "peerDependencies": {
+    "@koishijs/cache": "^2.1.0",
     "koishi": "^4.18.7"
+  },
+  "peerDependenciesMeta": {
+    "@koishijs/cache": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@koishijs/cache": "^2.1.0"
   },
   "koishi": {
     "service": {
